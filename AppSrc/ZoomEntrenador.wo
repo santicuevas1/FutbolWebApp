@@ -48,6 +48,9 @@ Object oZoomEntrenador is a cWebView
             Set pbShowBorder to False
             Set pbShowCaption to False
 
+            // Movil: el formulario ocupa todo el ancho de la pantalla
+            WebSetResponsive piColumnSpan rmMobile to 0
+
             Object oEntrenador_ID is a cWebForm
                 Entry_Item entrenador.ID
                 Set piColumnSpan to 12
@@ -82,6 +85,8 @@ Object oZoomEntrenador is a cWebView
 
             Object oEntrenador_EquipoID is a cWebForm
                 Entry_Item entrenador.EquipoID
+                // en movil se elige con el campo con prompt
+                WebSetResponsive pbRender rmMobile to False
                 Set piColumnSpan to 12
                 Set psLabel to "ID de equipo"
                 Set peLabelAlign to alignLeft
