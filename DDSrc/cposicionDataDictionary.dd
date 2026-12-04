@@ -16,6 +16,9 @@ Class cposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 3: campos NOT NULL obligatorios
+        Set Field_Option Field posicion.Nombre DD_REQUIRED to True
+
     End_Procedure
 
 End_Class
