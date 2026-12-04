@@ -1,4 +1,5 @@
-﻿Use cWebView.pkg
+﻿Use cWebColumnCombo.pkg
+Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebButton.pkg
 Use cWebColumn.pkg
@@ -58,7 +59,7 @@ Object oSelectJugador is a cWebView
             Set piWidth to 100
         End_Object
 
-        Object oJugador_Nacionalidad is a cWebColumn
+        Object oJugador_Nacionalidad is a cWebColumnCombo
             Entry_Item jugador.Nacionalidad
             Set psCaption to "Nacionalidad"
             Set piWidth to 100
