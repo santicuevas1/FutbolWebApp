@@ -19,6 +19,17 @@ Class cjugadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 3: campos NOT NULL obligatorios
+        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+
+        // Sprint 3: la nacionalidad se valida contra CodeMast (Type NACION)
+        Object oNacionalidadTable is a CodeValidationTable
+            Set Type_Value to "NACION"
+            Set Allow_Blank_State to True
+        End_Object
+        Set Field_Value_Table Field jugador.Nacionalidad to oNacionalidadTable
+
     End_Procedure
 
 End_Class
