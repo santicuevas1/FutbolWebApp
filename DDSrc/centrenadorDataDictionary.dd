@@ -16,6 +16,17 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4: la PK queda protegida (solo se informa al crear el registro)
+        Set Protect_Key_State to True
+        Set Key_Field_State Field entrenador.ID to True
+
+        // Sprint 4: el nombre no se puede modificar una vez guardado el registro.
+        // DD_NOPUT / DD_NOENTER / DD_DISPLAYONLY son fijos: tambien bloquean el alta
+        // (y como el nombre es requerido no se podria crear ningun registro).
+        // DD_COMMIT aplica NoPut/NoEnter solo cuando el registro ya esta guardado.
+        Set Field_Option Field entrenador.Nombre DD_COMMIT to True
+        Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+
         // Sprint 3: campos NOT NULL obligatorios
         Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
         Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
