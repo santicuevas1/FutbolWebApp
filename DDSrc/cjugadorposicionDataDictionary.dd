@@ -18,6 +18,10 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4: la PK queda protegida (solo se informa al crear el registro)
+        Set Protect_Key_State to True
+        Set Key_Field_State Field jugadorposicion.ID to True
+
     End_Procedure
 
 End_Class
