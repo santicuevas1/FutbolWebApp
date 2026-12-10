@@ -16,6 +16,41 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4: la PK queda protegida (solo se informa al crear el registro)
+        Set Protect_Key_State to True
+        Set Key_Field_State Field entrenador.ID to True
+
+        // Sprint 4: el nombre no se puede modificar una vez guardado el registro.
+        // DD_NOPUT / DD_NOENTER / DD_DISPLAYONLY son fijos: tambien bloquean el alta
+        // (y como el nombre es requerido no se podria crear ningun registro).
+        // DD_COMMIT aplica NoPut/NoEnter solo cuando el registro ya esta guardado.
+        Set Field_Option Field entrenador.Nombre DD_COMMIT to True
+        Set Field_Option Field entrenador.Apellido DD_COMMIT to True
+
+        // Sprint 3: campos NOT NULL obligatorios
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+        // Sprint 3: la nacionalidad se valida contra CodeMast (Type NACION)
+        Object oNacionalidadTable is a CodeValidationTable
+            Set Type_Value to "NACION"
+            Set Allow_Blank_State to True
+        End_Object
+        Set Field_Value_Table Field entrenador.Nacionalidad to oNacionalidadTable
+
+        // Sprint 3: el entrenador puede quedarse sin equipo (EquipoID NULL)
+        Set ParentNullAllowed equipo.File_Number to True
+
+    End_Procedure
+
+    // Si no tiene equipo, EquipoID se guarda como NULL en MySQL (si no, se
+    // mandaria un 0 y fallaria la foreign key fk_entrenador_equipo).
+    // OnSaveRecord va justo antes de escribir, cuando EquipoID ya tiene su valor final.
+    Procedure OnSaveRecord
+        Forward Send OnSaveRecord
+        If (entrenador.EquipoID = 0) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True  // 5 = columna EquipoID
+        End
     End_Procedure
 
 End_Class

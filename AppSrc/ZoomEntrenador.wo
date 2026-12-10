@@ -1,11 +1,13 @@
 ﻿Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebButton.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebGroup.pkg
 
+Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use centrenadorDataDictionary.dd
 
@@ -19,7 +21,12 @@ Object oZoomEntrenador is a cWebView
     Set Verify_Save_msg to 0
     Set psStateViewName to "Entrenador"
 
+    // Liga es padre de equipo: hace falta en la estructura para poder guardar
+    Object oLigaDataDictionary is a cligaDataDictionary
+    End_Object
+
     Object oEquipoDataDictionary is a cequipoDataDictionary
+        Set DDO_Server to oLigaDataDictionary
     End_Object
 
     Object oEntrenadorDataDictionary is a centrenadorDataDictionary
@@ -65,7 +72,7 @@ Object oZoomEntrenador is a cWebView
                 Set peLabelPosition to lpTop
             End_Object
 
-            Object oEntrenador_Nacionalidad is a cWebForm
+            Object oEntrenador_Nacionalidad is a cWebCombo
                 Entry_Item entrenador.Nacionalidad
                 Set piColumnSpan to 12
                 Set psLabel to "Nacionalidad"
@@ -130,6 +137,20 @@ Object oZoomEntrenador is a cWebView
             End_Procedure
         End_Object
 
+        // Sprint 3: quita el equipo al entrenador (EquipoID queda NULL).
+        // Solo se muestra si el entrenador existe y tiene equipo.
+        Object oDespedirBtn is a cWebMenuItem
+            Set psCaption to "Despedir entrenador"
+            Set peActionDisplay to adMenu
+
+            Procedure OnClick
+                // Sin padre: el DD permite equipo nulo (ParentNullAllowed)
+                Send Clear of oEquipoDataDictionary
+                Send Request_Save of oEntrenadorDataDictionary
+                Send SetActionButtons
+            End_Procedure
+        End_Object
+
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCaption to "Deshacer cambios"
             Set peActionDisplay to adMenu
@@ -154,6 +175,7 @@ Object oZoomEntrenador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oDespedirBtn to (bHasRecord and entrenador.EquipoID <> 0)
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
