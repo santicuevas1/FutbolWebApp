@@ -66,9 +66,6 @@ Object oZoomJugador is a cWebView
             Set pbShowBorder to False
             Set pbShowCaption to False
 
-            // Movil: el formulario ocupa todo el ancho de la pantalla
-            WebSetResponsive piColumnSpan rmMobile to 0
-
             Object oJugador_ID is a cWebForm
                 Entry_Item jugador.ID
                 Set piColumnSpan to 12
@@ -103,8 +100,6 @@ Object oZoomJugador is a cWebView
 
             Object oJugador_EquipoID is a cWebForm
                 Entry_Item jugador.EquipoID
-                // en movil se elige con el campo con prompt
-                WebSetResponsive pbRender rmMobile to False
                 Set piColumnSpan to 12
                 Set psLabel to "ID de equipo"
                 Set peLabelAlign to alignLeft
@@ -132,7 +127,6 @@ Object oZoomJugador is a cWebView
         Object oEditarPosicionesBtn is a cWebButton
             Set psCaption to "Editar Posiciones"
             Set piColumnSpan to 3
-            WebSetResponsive piColumnSpan rmMobile to 0
 
             WebRegisterPath ntNavigateForward oSelectJugadorPosicion
 
@@ -151,7 +145,6 @@ Object oZoomJugador is a cWebView
         Object oPosicionesLista is a cWebList
             Set Server to oJugadorposicionDataDictionary
             Set piColumnSpan to 6
-            WebSetResponsive piColumnSpan rmMobile to 0
             Set pbFillHeight to False
             Set piHeight to 150
             Set pbShowHeader to True

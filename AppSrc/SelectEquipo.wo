@@ -55,8 +55,6 @@ Object oSelectEquipo is a cWebView
 
         Object oEquipo_ID is a cWebColumn
             Entry_Item equipo.ID
-            // Movil: columna oculta para que la lista quepa en pantalla
-            WebSetResponsive pbRender rmMobile to False
             Set psCaption to "ID"
             Set piWidth to 40
         End_Object
@@ -69,8 +67,6 @@ Object oSelectEquipo is a cWebView
 
         Object oEquipo_LigaID is a cWebColumn
             Entry_Item equipo.LigaID
-            // Movil: columna oculta para que la lista quepa en pantalla
-            WebSetResponsive pbRender rmMobile to False
             Set psCaption to "ID de liga"
             Set piWidth to 100
         End_Object

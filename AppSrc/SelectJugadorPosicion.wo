@@ -64,9 +64,6 @@ Object oSelectJugadorPosicion is a cWebView
             Set piColumnSpan to 6
             Set psCaption to "Todas las posiciones"
 
-            // Movil: un grupo debajo del otro
-            WebSetResponsive piColumnSpan rmMobile to 0
-
             Object oTodasLista is a cWebList
                 Set Server to oTodasPosicionesDataDictionary
                 Set piColumnSpan to 0
@@ -77,7 +74,6 @@ Object oSelectJugadorPosicion is a cWebView
 
                 Object oTodas_ID is a cWebColumn
                     Entry_Item posicion.ID
-                    WebSetResponsive pbRender rmMobile to False
                     Set psCaption to "ID"
                     Set piWidth to 40
                 End_Object
@@ -106,9 +102,6 @@ Object oSelectJugadorPosicion is a cWebView
             Set piColumnIndex to 6
             Set psCaption to "Posiciones del jugador"
 
-            WebSetResponsive piColumnSpan rmMobile to 0
-            WebSetResponsive piColumnIndex rmMobile to 0
-
             Object oJugadorLista is a cWebList
                 Set Server to oJugadorposicionDataDictionary
                 Set piColumnSpan to 0
@@ -118,7 +111,6 @@ Object oSelectJugadorPosicion is a cWebView
 
                 Object oJugador_PosicionID is a cWebColumn
                     Entry_Item posicion.ID
-                    WebSetResponsive pbRender rmMobile to False
                     Set psCaption to "ID"
                     Set piWidth to 40
                 End_Object

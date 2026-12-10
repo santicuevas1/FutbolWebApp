@@ -34,9 +34,6 @@ Object oZoomPosicion is a cWebView
             Set pbShowBorder to False
             Set pbShowCaption to False
 
-            // Movil: el formulario ocupa todo el ancho de la pantalla
-            WebSetResponsive piColumnSpan rmMobile to 0
-
             Object oPosicion_ID is a cWebForm
                 Entry_Item posicion.ID
                 Set piColumnSpan to 12
