@@ -43,6 +43,8 @@ Object oSelectEntrenador is a cWebView
 
         Object oEntrenador_ID is a cWebColumn
             Entry_Item entrenador.ID
+            // Movil: columna oculta para que la lista quepa en pantalla
+            WebSetResponsive pbRender rmMobile to False
             Set psCaption to "ID"
             Set piWidth to 40
         End_Object
@@ -61,12 +63,16 @@ Object oSelectEntrenador is a cWebView
 
         Object oEntrenador_Nacionalidad is a cWebColumnCombo
             Entry_Item entrenador.Nacionalidad
+            // Movil en vertical: columna oculta para que la lista quepa en pantalla
+            WebSetResponsive pbRender rmMobilePortrait to False
             Set psCaption to "Nacionalidad"
             Set piWidth to 100
         End_Object
 
         Object oEntrenador_EquipoID is a cWebColumn
             Entry_Item entrenador.EquipoID
+            // Movil: columna oculta para que la lista quepa en pantalla
+            WebSetResponsive pbRender rmMobile to False
             Set psCaption to "ID de equipo"
             Set piWidth to 100
         End_Object
