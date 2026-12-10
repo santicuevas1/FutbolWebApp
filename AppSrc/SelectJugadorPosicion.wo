@@ -1,0 +1,222 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+
+Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
+Use cjugadorDataDictionary.dd
+Use cposicionDataDictionary.dd
+Use cjugadorposicionDataDictionary.dd
+
+// Sprint 5: posiciones de un jugador.
+// Se llega desde el boton "Editar Posiciones" de ZoomJugador (nfFromParent),
+// asi que el jugador ya viene encontrado y jugadorposicion constreñido a el.
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Posiciones del jugador"
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+    Set peViewType to vtSelect
+    Set psStateViewName to "PosicionesJugador"
+
+    // Liga y equipo son padres de jugador: hacen falta en la estructura
+    Object oLigaDataDictionary is a cligaDataDictionary
+    End_Object
+
+    Object oEquipoDataDictionary is a cequipoDataDictionary
+        Set DDO_Server to oLigaDataDictionary
+    End_Object
+
+    Object oJugadorDataDictionary is a cjugadorDataDictionary
+        Set DDO_Server to oEquipoDataDictionary
+    End_Object
+
+    Object oPosicionDataDictionary is a cposicionDataDictionary
+    End_Object
+
+    // Posiciones del jugador (lista de la derecha)
+    Object oJugadorposicionDataDictionary is a cjugadorposicionDataDictionary
+        Set DDO_Server to oJugadorDataDictionary
+        Set DDO_Server to oPosicionDataDictionary
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    // Todas las posiciones (lista de la izquierda). Va en un DD aparte, sin
+    // conectar a jugadorposicion, para que moverse por esta lista no cambie
+    // la posicion de la fila seleccionada en la otra.
+    Object oTodasPosicionesDataDictionary is a cposicionDataDictionary
+    End_Object
+
+    Set Main_DD to oJugadorposicionDataDictionary
+    Set Server to oJugadorposicionDataDictionary
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        WebSetResponsive piColumnCount rmMobilePortrait to 6
+        WebSetResponsive piColumnCount rmMobileLandscape to 9
+
+        // ---- Todas las posiciones + boton para anadir ----
+        Object oTodasGroup is a cWebGroup
+            Set piColumnCount to 12
+            Set piColumnSpan to 6
+            Set psCaption to "Todas las posiciones"
+
+            // Movil: un grupo debajo del otro
+            WebSetResponsive piColumnSpan rmMobile to 0
+
+            Object oTodasLista is a cWebList
+                Set Server to oTodasPosicionesDataDictionary
+                Set piColumnSpan to 0
+                Set pbFillHeight to False
+                Set piHeight to 300
+                Set pbShowHeader to True
+                Set piSortColumn to 1
+
+                Object oTodas_ID is a cWebColumn
+                    Entry_Item posicion.ID
+                    WebSetResponsive pbRender rmMobile to False
+                    Set psCaption to "ID"
+                    Set piWidth to 40
+                End_Object
+
+                Object oTodas_Nombre is a cWebColumn
+                    Entry_Item posicion.Nombre
+                    Set psCaption to "Nombre"
+                    Set piWidth to 100
+                End_Object
+            End_Object
+
+            Object oAnadirBtn is a cWebButton
+                Set psCaption to "Añadir posición"
+                Set piColumnSpan to 6
+
+                Procedure OnClick
+                    Send AnadirPosicion
+                End_Procedure
+            End_Object
+        End_Object
+
+        // ---- Posiciones del jugador + boton para borrar ----
+        Object oJugadorGroup is a cWebGroup
+            Set piColumnCount to 12
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCaption to "Posiciones del jugador"
+
+            WebSetResponsive piColumnSpan rmMobile to 0
+            WebSetResponsive piColumnIndex rmMobile to 0
+
+            Object oJugadorLista is a cWebList
+                Set Server to oJugadorposicionDataDictionary
+                Set piColumnSpan to 0
+                Set pbFillHeight to False
+                Set piHeight to 300
+                Set pbShowHeader to True
+
+                Object oJugador_PosicionID is a cWebColumn
+                    Entry_Item posicion.ID
+                    WebSetResponsive pbRender rmMobile to False
+                    Set psCaption to "ID"
+                    Set piWidth to 40
+                End_Object
+
+                Object oJugador_PosicionNombre is a cWebColumn
+                    Entry_Item posicion.Nombre
+                    Set psCaption to "Posición"
+                    Set piWidth to 100
+                End_Object
+            End_Object
+
+            Object oBorrarBtn is a cWebButton
+                Set psCaption to "Borrar posición"
+                Set piColumnSpan to 6
+
+                Procedure OnClick
+                    Send BorrarPosicion
+                End_Procedure
+            End_Object
+        End_Object
+    End_Object
+
+    // Anade al jugador la posicion seleccionada en "Todas las posiciones"
+    Procedure AnadirPosicion
+        String sRowId
+        RowID riPosicion
+        Integer iJugadorID iPosicionID iNuevoID
+        Boolean bHasRecord bExiste
+
+        Get HasRecord of oJugadorDataDictionary to bHasRecord
+        If (not(bHasRecord)) Procedure_Return
+
+        WebGet psCurrentRowID of oTodasLista to sRowId
+        If (sRowId = "") Begin
+            Send ShowInfoBox "Selecciona una posición en la lista de todas las posiciones" "Posiciones"
+            Procedure_Return
+        End
+
+        Move (DeserializeRowID(sRowId)) to riPosicion
+        Send FindByRowId of oTodasPosicionesDataDictionary posicion.File_Number riPosicion
+        Move posicion.ID to iPosicionID
+        Get Field_Current_Value of oJugadorDataDictionary Field jugador.ID to iJugadorID
+
+        // El jugador ya tiene esa posicion? (indice unico uqJugadorPosicion)
+        Clear jugadorposicion
+        Move iJugadorID to jugadorposicion.JugadorID
+        Move iPosicionID to jugadorposicion.PosicionID
+        Find Eq jugadorposicion by Index.2
+        Move (Found) to bExiste
+        If bExiste Begin
+            Send ShowInfoBox ("El jugador ya tiene la posición " + Trim(posicion.Nombre)) "Posiciones"
+            Procedure_Return
+        End
+
+        // Siguiente ID de jugadorposicion
+        Move 1 to iNuevoID
+        Clear jugadorposicion
+        Move 2147483647 to jugadorposicion.ID
+        Find Le jugadorposicion by Index.1
+        If (Found) Move (jugadorposicion.ID + 1) to iNuevoID
+
+        // Nuevo registro: el jugador se mantiene por el Constrain_File
+        Send Clear of oJugadorposicionDataDictionary
+        Send FindByRowId of oPosicionDataDictionary posicion.File_Number riPosicion
+        Set Field_Changed_Value of oJugadorposicionDataDictionary Field jugadorposicion.ID to iNuevoID
+        Send Request_Save of oJugadorposicionDataDictionary
+
+        Send RefreshListFromDD of oJugadorLista
+    End_Procedure
+
+    // Quita al jugador la posicion seleccionada en "Posiciones del jugador"
+    Procedure BorrarPosicion
+        String sRowId
+        RowID riJugadorPosicion
+
+        WebGet psCurrentRowID of oJugadorLista to sRowId
+        If (sRowId = "") Begin
+            Send ShowInfoBox "Selecciona una posición del jugador para borrarla" "Posiciones"
+            Procedure_Return
+        End
+
+        Move (DeserializeRowID(sRowId)) to riJugadorPosicion
+        Send FindByRowId of oJugadorposicionDataDictionary jugadorposicion.File_Number riJugadorPosicion
+        Send Request_Delete of oJugadorposicionDataDictionary
+
+        Send RefreshListFromDD of oJugadorLista
+    End_Procedure
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        String sNombre
+
+        // El DD de todas las posiciones no esta conectado al jugador, asi que
+        // la lista no se carga sola: sin registro, RefreshListFromDD carga desde arriba
+        Send RefreshListFromDD of oTodasLista
+
+        Get Field_Current_Value of oJugadorDataDictionary Field jugador.Nombre to sNombre
+        Send SetBreadcrumbCaption ("Posiciones de " + Trim(sNombre))
+        Send SetHeaderCaption ("Posiciones de " + Trim(sNombre))
+    End_Procedure
+
+End_Object
