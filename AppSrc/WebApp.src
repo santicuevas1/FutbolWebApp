@@ -136,6 +136,7 @@ Object oWebApp is a cWebApp
     
     Use SelectJugador.wo
     Use ZoomJugador.wo
+    Use SelectJugadorPosicion.wo
     
     Use SelectPosicion.wo
     Use ZoomPosicion.wo

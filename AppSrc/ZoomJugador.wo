@@ -6,6 +6,8 @@ Use cWebButton.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebGroup.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -15,6 +17,7 @@ Use cjugadorposicionDataDictionary.dd
 
 Register_Object oSelectEquipo
 Register_Object oSelectPosicion
+Register_Object oSelectJugadorPosicion
 
 Object oZoomJugador is a cWebView
     Set psCaption to "Jugador"
@@ -124,6 +127,35 @@ Object oZoomJugador is a cWebView
             End_Object
 
         End_Object
+
+        // Sprint 5: boton que navega a SelectJugadorPosicion (nfFromParent)
+        Object oEditarPosicionesBtn is a cWebButton
+            Set psCaption to "Editar Posiciones"
+            Set piColumnSpan to 3
+            WebSetResponsive piColumnSpan rmMobile to 0
+
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
+        // Sprint 5: posiciones del jugador debajo del boton
+        Object oPosicionesLista is a cWebList
+            Set Server to oJugadorposicionDataDictionary
+            Set piColumnSpan to 6
+            WebSetResponsive piColumnSpan rmMobile to 0
+            Set pbFillHeight to False
+            Set piHeight to 150
+            Set pbShowHeader to True
+
+            Object oPosicionesLista_Nombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones"
+                Set piWidth to 100
+            End_Object
+        End_Object
     End_Object
 
     Object oActionGroup is a cWebMenuGroup
@@ -192,6 +224,9 @@ Object oZoomJugador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        // Sin jugador guardado no hay posiciones que editar
+        WebSet pbRender of oEditarPosicionesBtn to bHasRecord
+        WebSet pbRender of oPosicionesLista to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -209,6 +244,11 @@ Object oZoomJugador is a cWebView
 
     Procedure OnViewDeleted Handle hoDDO
         Send NavigateClose Self
+    End_Procedure
+
+    // Al volver de SelectJugadorPosicion se recarga la lista con los cambios
+    Procedure OnNavigateBack Handle hoCallback tWebNavigateData NavigateData
+        Send RefreshListFromDD of oPosicionesLista
     End_Procedure
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
