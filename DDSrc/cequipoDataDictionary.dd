@@ -36,4 +36,36 @@ Class cequipoDataDictionary is a DataDictionary
 
     End_Procedure
 
+    // Control del numero de equipos de la liga (liga.Equipos).
+    // Update se ejecuta al guardar con la liga nueva y Backout con la liga
+    // anterior (al cambiar de liga o al borrar el equipo), asi el contador
+    // de las dos ligas queda siempre bien.
+    Procedure Update
+        Forward Send Update
+        If (liga.ID <> 0) Begin
+            Add 1 to liga.Equipos
+        End
+    End_Procedure
+
+    Procedure Backout
+        Forward Send Backout
+        If (liga.ID <> 0) Begin
+            Subtract 1 from liga.Equipos
+        End
+    End_Procedure
+
+    // No se puede superar el maximo de equipos de la liga (liga.EquiposMax).
+    // Validate_Save se ejecuta despues de Update, con el contador ya sumado,
+    // y si devuelve error se deshace toda la transaccion.
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal <> 0) Function_Return iRetVal
+
+        If ((liga.ID <> 0) and (liga.Equipos > liga.EquiposMax)) Begin
+            Error DFERR_OPERATOR ("La liga " + Trim(liga.Nombre) + " ya tiene el maximo de equipos (" + String(liga.EquiposMax) + ")")
+            Function_Return 1
+        End
+    End_Function
+
 End_Class

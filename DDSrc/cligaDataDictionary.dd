@@ -31,6 +31,21 @@ Class cligaDataDictionary is a DataDictionary
         Set Field_Option Field liga.Pais DD_REQUIRED to True
         Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
 
+        // El numero de equipos lo calcula el DD de equipo: no se edita a mano
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
     End_Procedure
+
+    // No se puede bajar EquiposMax por debajo de los equipos que ya tiene la liga
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal <> 0) Function_Return iRetVal
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Error DFERR_OPERATOR ("La liga tiene " + String(liga.Equipos) + " equipos y el maximo no puede ser menor")
+            Function_Return 1
+        End
+    End_Function
 
 End_Class
