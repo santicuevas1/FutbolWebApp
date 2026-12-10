@@ -90,7 +90,7 @@ Object oSelectJugadorPosicion is a cWebView
             End_Object
 
             Object oAnadirBtn is a cWebButton
-                Set psCaption to "Agregar posicion"
+                Set psCaption to "Añadir posición"
                 Set piColumnSpan to 6
 
                 Procedure OnClick
@@ -125,13 +125,13 @@ Object oSelectJugadorPosicion is a cWebView
 
                 Object oJugador_PosicionNombre is a cWebColumn
                     Entry_Item posicion.Nombre
-                    Set psCaption to "Posicion"
+                    Set psCaption to "Posición"
                     Set piWidth to 100
                 End_Object
             End_Object
 
             Object oBorrarBtn is a cWebButton
-                Set psCaption to "Quitar posicion"
+                Set psCaption to "Borrar posición"
                 Set piColumnSpan to 6
 
                 Procedure OnClick
@@ -153,7 +153,7 @@ Object oSelectJugadorPosicion is a cWebView
 
         WebGet psCurrentRowID of oTodasLista to sRowId
         If (sRowId = "") Begin
-            Send ShowInfoBox "Selecciona una posicion en la lista de todas las posiciones" "Posiciones"
+            Send ShowInfoBox "Selecciona una posición en la lista de todas las posiciones" "Posiciones"
             Procedure_Return
         End
 
@@ -169,7 +169,7 @@ Object oSelectJugadorPosicion is a cWebView
         Find Eq jugadorposicion by Index.2
         Move (Found) to bExiste
         If bExiste Begin
-            Send ShowInfoBox ("El jugador ya tiene la posicion " + Trim(posicion.Nombre)) "Posiciones"
+            Send ShowInfoBox ("El jugador ya tiene la posición " + Trim(posicion.Nombre)) "Posiciones"
             Procedure_Return
         End
 
@@ -196,7 +196,7 @@ Object oSelectJugadorPosicion is a cWebView
 
         WebGet psCurrentRowID of oJugadorLista to sRowId
         If (sRowId = "") Begin
-            Send ShowInfoBox "Selecciona una posicion del jugador para quitarla" "Posiciones"
+            Send ShowInfoBox "Selecciona una posición del jugador para borrarla" "Posiciones"
             Procedure_Return
         End
 
@@ -209,6 +209,11 @@ Object oSelectJugadorPosicion is a cWebView
 
     Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
         String sNombre
+
+        // El DD de todas las posiciones no esta conectado al jugador, asi que
+        // la lista no se carga sola: sin registro, RefreshListFromDD carga desde arriba
+        Send RefreshListFromDD of oTodasLista
+
         Get Field_Current_Value of oJugadorDataDictionary Field jugador.Nombre to sNombre
         Send SetBreadcrumbCaption ("Posiciones de " + Trim(sNombre))
         Send SetHeaderCaption ("Posiciones de " + Trim(sNombre))
