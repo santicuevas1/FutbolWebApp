@@ -1,0 +1,4 @@
+/* Sprint 6: zonas para arrastrar PDFs (oSubirFiles) */
+.ZonaPdf .WebContainer {
+    min-height: 140px;
+}

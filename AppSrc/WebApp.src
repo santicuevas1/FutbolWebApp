@@ -147,6 +147,8 @@ Object oWebApp is a cWebApp
     Use SelectLiga.wo
     Use ZoomLiga.wo
     
+    Use SubirFiles.wo
+    
     Use Dashboard.wo
     Set phoDefaultView to oDashboard
 
