@@ -1,0 +1,173 @@
+﻿Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+Use seq_chnl.pkg
+
+// Sprint 6: subida de PDFs a las carpetas "blanco" y "negro" del proyecto.
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDFs"
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+    Set peViewType to vtUndefined
+    Set psStateViewName to "SubirPDFs"
+
+    // Ruta completa de una carpeta que cuelga de la raiz del proyecto
+    Function CarpetaProyecto String sCarpeta Returns String
+        Handle hoWorkspace
+        String sHome
+
+        Get phoWorkspace of ghoApplication to hoWorkspace
+        Get psHome of hoWorkspace to sHome
+        If (Right(sHome, 1) <> "\") Begin
+            Move (sHome + "\") to sHome
+        End
+        Function_Return (sHome + sCarpeta)
+    End_Function
+
+    // Ruta donde guardar el archivo, o "" si no es un PDF ("" cancela su subida)
+    Function RutaPdf String sFileName String sCarpeta Returns String
+        String sRuta
+
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Begin
+            Send ShowInfoBox ("'" + sFileName + "' no es un PDF y no se ha subido") "Subir PDFs"
+            Function_Return ""
+        End
+
+        // El nombre llega del navegador: no puede llevar ninguna ruta
+        If ((sFileName contains "\") or (sFileName contains "/") or (sFileName contains ":")) Begin
+            Send ShowInfoBox "El nombre del archivo no es válido" "Subir PDFs"
+            Function_Return ""
+        End
+
+        Get CarpetaProyecto sCarpeta to sRuta
+        Function_Return (sRuta + "\" + sFileName)
+    End_Function
+
+    // Un PDF de verdad empieza por "%PDF-"
+    Function EsPdf String sRuta Returns Boolean
+        Integer iCanal
+        String sCabecera
+
+        Get Seq_New_Channel to iCanal
+        If (iCanal < 0) Function_Return False
+
+        Direct_Input channel iCanal ("binary:" + sRuta)
+        Read_Block channel iCanal sCabecera 5
+        Close_Input channel iCanal
+        Send Seq_Release_Channel iCanal
+
+        Function_Return (sCabecera = "%PDF-")
+    End_Function
+
+    // Con el archivo ya en el servidor se mira el contenido: si solo tenia la
+    // extension cambiada, se borra
+    Procedure ComprobarSubida String sFileName String sRuta
+        Boolean bEsPdf
+
+        Get EsPdf sRuta to bEsPdf
+        If (not(bEsPdf)) Begin
+            EraseFile sRuta
+            Send ShowInfoBox ("'" + sFileName + "' tiene extensión .pdf pero no es un PDF. Se ha descartado") "Subir PDFs"
+            Procedure_Return
+        End
+
+        WebSet psCaption of oEstado to ("Último PDF subido: " + sFileName)
+    End_Procedure
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // ---- Boton: siempre a "blanco" ----
+        Object oSubirBtn is a cWebFileUploadButton
+            Set psCaption to "Subir PDFs a blanco"
+            Set piColumnSpan to 4
+            Set psAccept to ".pdf"
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                String sRuta
+                Get RutaPdf sFileName "blanco" to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Send ComprobarSubida sFileName sLocalPath
+            End_Procedure
+        End_Object
+
+        // ---- Zonas para arrastrar ----
+        Object oBlancoGroup is a cWebGroup
+            Set piColumnCount to 12
+            Set piColumnSpan to 6
+            Set psCaption to "Blanco"
+            Set psCSSClass to "ZonaPdf"
+
+            Object oBlancoLabel is a cWebLabel
+                Set piColumnSpan to 0
+                Set psCaption to "Arrastra aquí PDFs para la carpeta blanco"
+            End_Object
+        End_Object
+
+        Object oNegroGroup is a cWebGroup
+            Set piColumnCount to 12
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCaption to "Negro"
+            Set psCSSClass to "ZonaPdf"
+
+            Object oNegroLabel is a cWebLabel
+                Set piColumnSpan to 0
+                Set psCaption to "Arrastra aquí PDFs para la carpeta negro"
+            End_Object
+        End_Object
+
+        Object oEstado is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to ""
+        End_Object
+    End_Object
+
+    // Aqui no se usa psAccept: si descarta todos los archivos soltados, el motor
+    // JS da el error "No file details found to start upload". Valida RutaPdf.
+    Object oArrastrarHelper is a cWebDragDropFileHelper
+        Send RegisterDropTarget oBlancoGroup C_WebDropOnControl
+        Send RegisterDropTarget oNegroGroup C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sRuta
+
+            If (hoDropTarget = oNegroGroup(Self)) Begin
+                Get RutaPdf sFileName "negro" to sRuta
+            End
+            Else Begin
+                Get RutaPdf sFileName "blanco" to sRuta
+            End
+            Function_Return sRuta
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Send ComprobarSubida sFileName sLocalPath
+        End_Procedure
+    End_Object
+
+    // Las carpetas de subida se tienen que registrar en cada proceso, por eso se
+    // hace al crear la vista
+    Procedure RegistrarCarpetas
+        String sRuta
+
+        Get CarpetaProyecto "blanco" to sRuta
+        Send RegisterUploadFolder of ghoWebResourceManager sRuta
+        Get CarpetaProyecto "negro" to sRuta
+        Send RegisterUploadFolder of ghoWebResourceManager sRuta
+    End_Procedure
+    Send RegistrarCarpetas
+
+    Procedure OnNavigateForward tWebNavigateData NavigateData Handle hoInvokingView Handle hoInvokingObject
+        WebSet psCaption of oEstado to ""
+        Send SetBreadcrumbCaption "Subir PDFs"
+        Send SetHeaderCaption "Subir PDFs"
+    End_Procedure
+
+End_Object
